@@ -33,9 +33,9 @@ Automated checks validate registered links and file state. They do not judge whe
 
 ## Pilot results
 
-On 2026-10-09, the current source reran T001 in two real projects. Configured engineering checks passed in both, but both audits failed because legacy acceptance records lack task, requirement, implementation and evidence links. Doctor reported missing environment-file ignore rules and missing input-registry guidance in the Agent constraints. Both snapshots were blocked by unresolved acceptance. See [Real-project Pilots](/en/showcase/real-project-pilot).
+The latest retained real-project rerun is dated 2026-10-09 and used the local Harness source preserved for that run to exercise T001 in two projects. Configured engineering checks passed in both, but both audits failed because legacy acceptance records lack task, requirement, implementation and evidence links. Doctor reported missing environment-file ignore rules and missing input-registry guidance in the Agent constraints. Both snapshots were blocked by unresolved acceptance. Later repository fixes do not establish a rerun of those projects. See [Real-project Pilots](/en/showcase/real-project-pilot).
 
-Automated regression tests cover core flows, and the Site build checks both locales. See the [case study](/en/showcase/case-study) for evidence and limits.
+Automated regression tests cover the core cases that have been written. The Site build checks that both locales compile; it does not establish factual or translation accuracy. Check claims against code, tests and run evidence using the [documentation rules](/en/maintenance/docs-as-contract). See the [case study](/en/showcase/case-study) for capability boundaries.
 
 ## Continue reading
 

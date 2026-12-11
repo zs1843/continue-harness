@@ -1,6 +1,6 @@
 # 文档与实现一致性审计
 
-更新日期：2026-10-13
+更新日期：2026-10-26
 
 ## 审计目标
 
@@ -47,6 +47,26 @@
 - 区分协作者维护的任务关联与报告、快照自动保存的任务编号。
 - 将专项 Skill 按需加载和生成前预览表述为协作建议，不再描述成 CLI 强制保证。
 - 修订对应中英文页面；未改变实现、配置协议或 CLI 接口。
+
+## 2026-10-26 实现对照修订
+
+本轮对照当前 CLI 帮助、配置与验收实现、回归测试、CI 配置、仓库路线图和保留的 Pilot 证据，重点修订 8 组中英文页面。另核对了 Site 的 39 组中英文 Markdown 路径，均有对应页面；路径对应或构建通过不代表所有文字已经获得语义等价或事实完整性的自动保证。
+
+| 修订项 | 当前事实与核对依据 |
+| --- | --- |
+| 验收范围 | `audit` 不指定任务时覆盖全项目；其他模式默认选择最近任务，同日更新取较大任务编号。对照 `packages/cli/bin/fe-harness.mjs`、`tests/verify-scope.test.mjs`，修正 guide 与 SOP 仍称 audit 只检查当前任务的文字 |
+| 缺少验收台账 | Core 对缺失或空台账仍执行输入完整性与 active 输入覆盖检查；feature/audit 不能因尚未创建任务而跳过适用输入。无任务、active 输入和台账时保留兼容路径。对照 `packages/core/src/acceptance.mjs`、CLI 与 `tests/verify-scope.test.mjs` |
+| 配置校验 | 已配置检查模式的 `fail_fast` 必须是布尔值，字符串 `"false"` 无效；schema 原已规定该类型，本次补齐运行时校验。显式 `status: not_configured` 分支保持兼容，不执行检查，也不校验该字段。对照 `schemas/project.schema.json`、`packages/core/src/config.mjs`、`tests/config.test.mjs` |
+| 分发包 | Core 补声明已使用的 `yaml` 生产依赖；`scripts/check-pack.mjs` 验证仓库外离线生产依赖安装、Core 导入及 CLI version/create/intake。它用现有 yaml 内容生成本地依赖包，不证明 registry 全新安装、发布或所有命令路径 |
+| 最小示例 | 修正 `.env*` 忽略与 Agent 输入/快照指引，实际 Doctor 为 `passed`；仍有未配置项和待确认的样式候选，不表示 Intake、任务或视觉验收通过。对照示例文件与实际 Doctor JSON；CI 已配置同一命令，不冒充远程 CI 运行结果 |
+| 证据与缓存 | VitePress 缓存退出跟踪，并补充路径检查；两个大型 Pilot 命令日志使用 gzip 保存，`archives.json` 保留原始与压缩校验值，`scripts/check-evidence.mjs` 验证解压内容。历史报告和源码摘要不改写 |
+| Pilot 时效 | 首页和 Pilot 页明确 2026-10-09 是当时保存源码的历史复验，两个 Audit 仍为 `failed`；2026-10-26 的代码修复和证据归档不算真实项目复跑。公开摘要缺原始文件，不能独立重算哈希 |
+| 诊断与业务结论 | 报告记录命令结果、有限的环境阻塞识别和验收关联缺口；业务失败由项目检查发现，并结合日志判断。Site 构建不证明文档事实、翻译或业务正确性 |
+| 站点构建与部署 | 文档依赖按独立 lockfile 用 `--ignore-workspace --frozen-lockfile` 安装；仓库 CI 配置只有构建，没有 Site 部署步骤，列出的托管服务仅为可选目标 |
+
+2026-10-10 条目中“Intake 首次读取会创建记录”描述的是当时行为，已被 2026-10-20 的只读修复替代：当前 `intake inspect` 在记录不存在时仅输出首轮问题，`answer` / `evidence` 才写入记录。当前中英文命令参考已按此语义说明。
+
+本轮完整测试为 115 项通过、0 项失败；分发包 smoke、归档校验、lint、语法（55 个文件）、schema、跟踪路径安全检查、CLI 版本（0.1.0）、根目录及最小示例 Doctor 均通过，并完成离线冻结 lockfile 校验。最终文档构建与整体检查记录由 `docs/CURRENT_STATUS.md` 维护。本轮没有重跑真实 Pilot，没有进行在线 registry 全新安装、发布、部署或业务验收，也未逐条执行 Site 中的所有专项示例。没有增加产品类型、平台或技术栈支持。
 
 ## 审计边界
 

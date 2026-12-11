@@ -821,8 +821,8 @@ async function verify(mode) {
     }
     const acceptance = await inspectAcceptance(cwd, { taskId });
     verification = { ...verification, acceptance };
-    const hasTasks = Boolean(taskId) || (projectWide && tasks.modules.length > 0);
-    if (acceptance.status === 'needs_confirmation' || (hasTasks && acceptance.status === 'not_configured')) {
+    const hasAcceptanceScope = Boolean(taskId) || tasks.modules.length > 0 || verification.context.inputs.length > 0;
+    if (acceptance.status === 'needs_confirmation' || (hasAcceptanceScope && acceptance.status === 'not_configured')) {
       verification.results.push({
         name: 'acceptance',
         command: 'docs/ACCEPTANCE.md',

@@ -29,6 +29,8 @@ verify: {}
 | `verify` | 验证模式及其命令映射；按需配置，未配置模式不代表通过 |
 | `sources`、`ui`、`facts` | 仅在项目确认需要相应能力时配置 |
 
+已配置检查模式的 `fail_fast` 使用布尔值，字符串 `"false"` 等类型无效；省略时默认遇到首个非通过结果停止。需要失败后继续收集各命令结果时，使用 `fail_fast: false`。显式 `status: not_configured` 的分支不执行检查，保留既有兼容语义。完整规则见[验证模式](./verification-modes.md)。
+
 项目 Intake 状态记录在 `.continue-harness/intake.yaml`，输入清单记录在 `.continue-harness/inputs/manifest.yaml`。这些记录以项目当前确认的事实为准，不要求所有项目拥有相同字段或输入目录。
 
 ## 协作记录

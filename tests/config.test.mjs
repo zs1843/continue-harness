@@ -32,6 +32,24 @@ test('resolves non-fail-fast audit verification', () => {
   assert.equal(resolveVerifySteps(config, 'audit').failFast, false);
 });
 
+test('runtime enforces the schema boolean type for configured fail_fast', () => {
+  const configuredDefinition = schema.properties.verify.additionalProperties.oneOf
+    .find((definition) => definition.properties?.fail_fast);
+  assert.equal(configuredDefinition.properties.fail_fast.type, 'boolean');
+  for (const value of ['false', 'true', 0, 1, null, {}, []]) {
+    const invalid = structuredClone(config);
+    invalid.verify.quick.fail_fast = value;
+    assert.throws(() => validateProjectConfig(invalid), /verify\.quick\.fail_fast 必须是布尔值/);
+  }
+  for (const value of [true, false, undefined]) {
+    const valid = structuredClone(config);
+    if (value === undefined) delete valid.verify.quick.fail_fast;
+    else valid.verify.quick.fail_fast = value;
+    assert.equal(validateProjectConfig(valid), valid);
+    assert.equal(resolveVerifySteps(valid, 'quick').failFast, value !== false);
+  }
+});
+
 test('rejects an undefined command reference', () => {
   assert.throws(
     () =>

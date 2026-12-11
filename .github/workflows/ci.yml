@@ -44,6 +44,9 @@ jobs:
       - name: Check tracked sensitive and generated paths
         run: pnpm check:safety
 
+      - name: Validate archived evidence hashes
+        run: pnpm check:evidence
+
       - name: Run ESLint on Harness sources
         run: pnpm lint
 
@@ -58,6 +61,10 @@ jobs:
 
       - name: Run Harness Doctor
         run: pnpm doctor
+
+      - name: Run minimal example Doctor
+        working-directory: examples/uni-app-h5-minimal
+        run: node ../../packages/cli/bin/continue-harness.mjs doctor --json
 
       - name: Run Harness audit verification
         run: pnpm verify:audit

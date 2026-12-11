@@ -23,6 +23,45 @@ This page lists the changes that require documentation updates, plus the command
 
 Put documentation changes in the same pull request or commit group as the Harness behavior change, so both are reviewed together.
 
+## Check facts
+
+Before describing current behavior, inspect its implementation and regression tests, then check CLI help. A plan, directory name, configuration example, or historical passing run does not establish an implemented capability. Put future work in the roadmap rather than describing it as current behavior. Update corresponding Chinese and English pages with the same facts and limits.
+
+| Documentation topic | Repository evidence |
+| --- | --- |
+| Commands, arguments, defaults, and write scope | `packages/cli/bin/fe-harness.mjs`, CLI help, `tests/cli-help.test.mjs`, `tests/init.test.mjs`, and `tests/project.test.mjs` |
+| Configuration types and execution rules | `schemas/project.schema.json`, `packages/core/src/config.mjs`, and `tests/config.test.mjs` |
+| Acceptance scope, missing evidence, and report invalidation | `packages/core/src/acceptance.mjs`, `packages/core/src/verification-context.mjs`, `tests/verify-scope.test.mjs`, `tests/generic-closure.test.mjs`, and `tests/resume.test.mjs` |
+| Doctor and example diagnostics | `packages/core/src/doctor.mjs` and actual Doctor output from `examples/uni-app-h5-minimal/` |
+| Package checks | `packages/core/package.json`, `packages/cli/package.json`, and `scripts/check-pack.mjs` |
+| Caches and archived evidence | `scripts/check-safety.mjs`, `scripts/check-evidence.mjs`, and `.continue-harness/evidence/archives.json` |
+| Automated check entry points | Root `package.json` and `.github/workflows/ci.yml`; a configured step does not establish a successful CI run |
+| Real-project outcomes | [Pilot records](../showcase/real-project-pilot.md), the public JSON summary, and local repository evidence |
+
+A build checks that pages compile, not that capability descriptions, translations, or examples are accurate. Regression tests cover their existing cases. Real-project conclusions need a run date, source version, configuration, and unverified areas; repository fixes do not automatically count as Pilot reruns.
+
+## Check scope
+
+From the repository root:
+
+```bash
+pnpm test
+node packages/cli/bin/continue-harness.mjs version
+pnpm check:schema
+pnpm check:safety
+pnpm check:evidence
+pnpm pack:check
+pnpm docs:build
+```
+
+`pack:check` creates Core and CLI tarballs, then installs each outside the workspace in temporary projects with production dependencies, offline mode, and hoisting disabled. It repacks the currently installed `yaml` content as a local package and checks Core import, CLI version, default creation with project dependency installation skipped, and Intake inspection. This is an isolated package smoke check, not a fresh registry install, publication check, or verification of every CLI path.
+
+For the minimal example, run `node ../../packages/cli/bin/continue-harness.mjs doctor --json` from `examples/uni-app-h5-minimal/`. An overall Doctor result of `passed` can include unconfigured items and style candidates awaiting confirmation. Preserve these results; they do not establish completed Intake, task acceptance, or visual acceptance.
+
+## Caches and historical evidence
+
+VitePress `cache/`, `.temp/`, and `dist/` are generated content and are not tracked as source or run evidence; `check:safety` checks these restricted paths. Historical Pilot reports and source copies remain under `.continue-harness/evidence/`. Two large `commands.ndjson` files are archived at their original paths with `.gz` appended. `archives.json` records original and compressed byte counts and SHA-256 hashes, and `check:evidence` validates both the archives and their decompressed content. Archival changes storage, not original reports or Pilot outcomes.
+
 ## Build check
 
 ```bash
@@ -30,4 +69,4 @@ cd site/continue-harness-docs
 pnpm docs:build
 ```
 
-Run `pnpm install` first if dependencies are not installed; run the workspace tests with `pnpm test` before publishing.
+If documentation dependencies are missing, run `pnpm install --ignore-workspace --frozen-lockfile` in that documentation directory. Run the workspace tests with `pnpm test` from the repository root.

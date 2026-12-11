@@ -66,6 +66,9 @@ export function validateProjectConfig(config) {
       const commandNames = Array.isArray(definition) ? definition : definition?.commands;
       const explicitlyNotConfigured = !Array.isArray(definition) && definition?.status === 'not_configured';
       if (explicitlyNotConfigured) continue;
+      if (!Array.isArray(definition) && definition?.fail_fast !== undefined && typeof definition.fail_fast !== 'boolean') {
+        issues.push(`verify.${mode}.fail_fast 必须是布尔值`);
+      }
       if (!Array.isArray(commandNames) || !commandNames.length) {
         issues.push(`verify.${mode}.commands 不能为空`);
         continue;

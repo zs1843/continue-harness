@@ -6,7 +6,7 @@
 
 ```bash
 cd site/continue-harness-docs
-pnpm install
+pnpm install --ignore-workspace --frozen-lockfile
 ```
 
 ## 本地预览
@@ -51,3 +51,5 @@ tar -czf continue-harness-docs.tar.gz -C docs/.vitepress/dist .
 - 对象存储静态网站
 
 部署在子路径时，在 `docs/.vitepress/config.mjs` 中配置 VitePress `base`。
+
+仓库 CI 配置执行 Site 构建，没有站点部署步骤。上述托管服务是可选部署目标，不表示本仓库已部署到这些服务。

@@ -20,7 +20,7 @@ Use deferred or blocked with a reason, owner and follow-up condition. These stat
 
 ## Run checks
 
-Use `continue-harness-verify` to run the project's configured checks. quick provides fast feedback. feature and audit also check the selected task's acceptance links. An existing task without acceptance records cannot pass these gates.
+Use `continue-harness-verify` to run the project's configured checks. quick provides fast feedback. feature and audit also check acceptance links. feature defaults to the latest task and shared inputs. Without `--task`, audit checks all project acceptance rows and all active inputs; with it, audit checks that task and shared inputs. Applicable tasks or active inputs without an acceptance ledger cannot pass these gates.
 
 Enable runtime, interaction or visual checks only when the task needs them. Backend, data and infrastructure projects do not need browser or visual tests just to adopt Harness.
 
@@ -50,6 +50,6 @@ continue-harness verify feature --task T001
 continue-harness verify audit --task T001
 ```
 
-Without --task, verification selects the most recently updated task. Specify the ID during concurrent work.
+Without `--task`, audit covers the whole project; other modes select the most recently updated task, with same-day ties going to the higher task number. Specify an ID to focus on one task.
 
 </details>

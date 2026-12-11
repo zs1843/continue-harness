@@ -36,15 +36,17 @@ export async function resolveProjectFile(cwd, reference) {
 }
 
 export async function inspectAcceptance(cwd, { taskId } = {}) {
-  let source;
+  let source = '';
+  let exists = true;
   try { source = await readFile(resolve(cwd, ACCEPTANCE_PATH), 'utf8'); }
   catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    return { exists: false, path: ACCEPTANCE_PATH, rows: [], status: 'not_configured', unresolved: 0 };
+    exists = false;
   }
+  // Missing or empty ledgers still need the input coverage and integrity checks below.
+  // Only projects without applicable scope may treat acceptance as not configured.
   const lines = source.split(/\r?\n/).filter((line) => line.trim().startsWith('|'));
-  if (lines.length < 2) return { exists: true, path: ACCEPTANCE_PATH, rows: [], status: 'not_configured', unresolved: 0 };
-  const header = splitRow(lines[0]);
+  const header = splitRow(lines[0] || '');
   const column = (pattern) => header.findIndex((cell) => pattern.test(cell));
   const indices = {
     id: column(/^(编号|id)$/i),
@@ -103,8 +105,11 @@ export async function inspectAcceptance(cwd, { taskId } = {}) {
   }
   const unresolved = rows.filter((row) => row.issues.length).length;
   return {
-    exists: true, path: ACCEPTANCE_PATH, rows, unresolved,
-    status: !rows.length ? 'not_configured' : unresolved ? 'needs_confirmation'
+    exists, path: ACCEPTANCE_PATH, rows, unresolved,
+    ...(inspection.status !== 'passed'
+      ? { issue: `输入完整性检查未通过：${inspection.issues.map((item) => item.message).join('；')}` }
+      : {}),
+    status: inspection.status !== 'passed' || unresolved ? 'needs_confirmation' : !rows.length ? 'not_configured'
       : rows.some((row) => !['verified', '已验证'].includes(row.status)) ? 'closed_with_risks' : 'passed',
   };
 }

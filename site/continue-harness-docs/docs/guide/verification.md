@@ -20,7 +20,7 @@ Continue Harness 将需求、实现项、验收项和证据关联到同一任务
 
 ## 执行检查
 
-使用 `continue-harness-verify` Skill，根据项目配置执行验证。quick 提供快速反馈；feature 和 audit 同时检查当前任务的验收关联。存在任务但未配置验收时不能通过这两个门禁。
+使用 `continue-harness-verify` Skill，根据项目配置执行验证。quick 提供快速反馈；feature 和 audit 还检查验收关联。feature 默认检查最近任务及共享输入；audit 未指定 `--task` 时检查全项目验收行和全部 active 输入，指定时检查该任务及共享输入。存在适用任务或 active 输入却没有验收台账时，不能通过这两个门禁。
 
 runtime、interaction、visual 等模式只在任务需要且项目已配置时使用。后端、数据或基础设施任务无需为了接入 Harness 而增加浏览器或视觉测试。
 
@@ -50,6 +50,6 @@ continue-harness verify feature --task T001
 continue-harness verify audit --task T001
 ```
 
-省略 --task 时按任务更新时间选择最近任务。多任务协作时应显式指定编号。
+省略 `--task` 时，audit 覆盖全项目；其他模式按更新时间选择最近任务，同日更新时取编号较大的任务。要聚焦单个任务，应显式指定编号。
 
 </details>

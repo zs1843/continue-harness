@@ -24,11 +24,13 @@ Runs project-configured visual checks. Harness has no general baseline preflight
 
 ## audit
 
-Runs commands configured for this mode and applies the acceptance-closure gate; it does not automatically collect other modes. Without `--task`, audit is project-wide: it checks acceptance rows for every task and all active inputs, so any open task prevents a pass, and tasks without an acceptance ledger also fail. With `--task`, it checks only that task and shared inputs. Set `fail_fast: false` explicitly to collect results after a failure. Without it, execution still stops at the first non-passing result by default.
+Runs commands configured for this mode and applies the acceptance-closure gate; it does not automatically collect other modes. Without `--task`, audit is project-wide: it checks all existing acceptance rows and all active inputs. An unresolved checked row or an active input without an acceptance link prevents a pass. Tasks or active inputs without an acceptance ledger also fail, even when no task has been created yet. Task metadata alone, without active inputs or corresponding acceptance rows, does not let the gate infer which acceptance items that task is missing. Projects with no tasks, active inputs, or acceptance ledger retain a compatibility path and may report passed when configured commands pass; this does not establish business acceptance. With `--task`, audit checks only that task and shared inputs. Set `fail_fast: false` explicitly to collect results after a failure. Without it, execution still stops at the first non-passing result by default.
 
 ## Configuration and status
 
 A mode maps to project commands through `verify` in `.continue-harness/project.yaml`. A missing mode definition causes an error with exit code 1 and no report for that run. An explicit `status: not_configured` produces an unconfigured report. An empty command list is not a valid executable mode configuration.
+
+In an object definition for a configured check mode, `fail_fast` must be a boolean: use `false`, for example, rather than the string `"false"`. An array definition stops at the first non-passing result by default. The explicit `status: not_configured` branch retains compatibility: it runs no checks and does not validate this field.
 
 - `passed`: all commands configured for this run succeeded; feature and audit also require their acceptance gate to pass.
 - `failed`: commands did not all pass, or an applicable closure gate has gaps.

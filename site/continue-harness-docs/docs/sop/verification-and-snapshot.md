@@ -18,13 +18,13 @@ continue-harness verify feature
 
 ## 验收门禁
 
-feature、audit 检查当前任务的验收关联；绑定任务但没有验收记录、引用不完整或存在未收口项时失败。延期和阻塞也不能当作通过。Intake 已配置但未确认，或验证前后绑定状态变化，同样会阻断完成结论。
+feature、audit 检查适用范围的验收关联：feature 默认检查最近任务及共享输入，audit 未指定 `--task` 时覆盖全项目，指定时聚焦该任务及共享输入。适用任务或 active 输入缺少验收台账、引用不完整或存在未收口项时失败。延期和阻塞也不能当作通过。Intake 已配置但未确认，或验证前后绑定状态变化，同样会阻断完成结论。
 
 具体字段、覆盖粒度及报告有效性以[验证与验收](../guide/verification.md)为准，状态判定见[验证模式](../reference/verification-modes.md)。
 
 ## 报告
 
-验证报告写入 `tmp/continue-harness/`，内容包括 Markdown、JSON 和每个命令的日志；目录结构见[配置与文件](../reference/config-and-files.md)。报告区分命令失败、环境阻塞、未配置能力和业务失败。
+验证报告写入 `tmp/continue-harness/`，内容包括 Markdown、JSON 和每个命令的日志；目录结构见[配置与文件](../reference/config-and-files.md)。报告记录命令结果、已识别的环境阻塞、未配置能力和验收关联缺口；业务失败需由项目检查发现，并结合日志判断。
 
 ## 创建快照
 

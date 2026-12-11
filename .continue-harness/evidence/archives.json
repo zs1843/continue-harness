@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "archived_on": "2026-10-26",
+  "format": "gzip",
+  "archives": [
+    {
+      "original_path": ".continue-harness/evidence/pilot-rerun-2026-10-09-final/workbench-admin/commands.ndjson",
+      "archive_path": ".continue-harness/evidence/pilot-rerun-2026-10-09-final/workbench-admin/commands.ndjson.gz",
+      "original_bytes": 66952406,
+      "original_sha256": "afbc9fc6e819e632064fa8c20a613a16db038b16d80269af0db8cd3cc1ff7bb2",
+      "archive_bytes": 2903621,
+      "archive_sha256": "9e2d5708a1013e6e9f70a903ed6a3c388c2580f8425d534515b5feeb3c7c6a98"
+    },
+    {
+      "original_path": ".continue-harness/evidence/pilot-rerun-2026-10-09-source-current/workbench-admin/commands.ndjson",
+      "archive_path": ".continue-harness/evidence/pilot-rerun-2026-10-09-source-current/workbench-admin/commands.ndjson.gz",
+      "original_bytes": 66991294,
+      "original_sha256": "0395480b85baeb3190b77a074843d84e8d43c54589985f1b16ac565471ab5e4c",
+      "archive_bytes": 2909292,
+      "archive_sha256": "45153a77332cc87390ca993064b424fd4abd474268984a8355fd866f3f8cb0aa"
+    }
+  ]
+}

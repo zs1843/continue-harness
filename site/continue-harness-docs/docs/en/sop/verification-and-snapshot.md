@@ -18,13 +18,13 @@ continue-harness verify feature
 
 ## Acceptance gate
 
-feature and audit check acceptance links for the selected task. Missing acceptance for a bound task, invalid references and unresolved rows fail the gate. Deferred or blocked work does not count as passed. Unconfirmed configured Intake or changes to bound state during execution also prevent a completion claim.
+feature and audit check acceptance links within their scope: feature defaults to the latest task and shared inputs, while audit without `--task` covers the whole project and with it focuses on that task and shared inputs. Applicable tasks or active inputs without an acceptance ledger, invalid references and unresolved rows fail the gate. Deferred or blocked work does not count as passed. Unconfirmed configured Intake or changes to bound state during execution also prevent a completion claim.
 
 For fields, coverage granularity and report validity, see [Verification and acceptance](../guide/verification.md). Status rules are in [Verification modes](../reference/verification-modes.md).
 
 ## Reports
 
-Verification reports are written to `tmp/continue-harness/` with Markdown, JSON, and per-command logs; the directory layout is in [Configuration and files](../reference/config-and-files.md). Reports separate command failures, environment blocks, unconfigured capabilities, and business failures.
+Verification reports are written to `tmp/continue-harness/` with Markdown, JSON, and per-command logs; the directory layout is in [Configuration and files](../reference/config-and-files.md). Reports record command results, recognized environment blocks, unconfigured capabilities, and acceptance-link gaps. Project checks must detect business failures, with logs used to interpret them.
 
 ## Creating a snapshot
 

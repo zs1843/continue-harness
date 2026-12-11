@@ -29,6 +29,8 @@ The common adoption path requires `harness.version` and `project.name`. `command
 | `verify` | Verification modes and command mappings; configure as needed; an unconfigured mode is not a pass |
 | `sources`, `ui`, `facts` | Configure only when the project confirms the corresponding capability is needed |
 
+Use a boolean for a configured check mode's `fail_fast`; strings such as `"false"` are invalid. When omitted, execution stops at the first non-passing result. Use `fail_fast: false` to continue collecting command results after failure. The explicit `status: not_configured` branch runs no checks and retains its existing compatibility behavior. See [Verification modes](./verification-modes.md).
+
 Intake state is recorded in `.continue-harness/intake.yaml`; the input manifest is `.continue-harness/inputs/manifest.yaml`. These records follow confirmed project facts and do not require every project to have the same fields or input directories.
 
 ## Collaboration records

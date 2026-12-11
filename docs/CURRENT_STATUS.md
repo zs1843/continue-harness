@@ -1,6 +1,6 @@
 # Current Status
 
-Last updated: 2026-10-20
+Last updated: 2026-10-26
 
 ## Current implementation
 
@@ -11,6 +11,17 @@ Default creation provides collaboration and constraint records. Explicitly selec
 ## Current verification
 
 Repository checks were last recorded as passing in the current working context: automated tests, lint, CLI version and syntax checks, and the bilingual Site build. Re-run repository commands before relying on this status for a release.
+
+### 2026-10-26 closure, package isolation, and documentation alignment
+
+- Reproduced and fixed a false pass when active shared or task-scoped inputs existed without task metadata and the acceptance ledger was missing or empty. Acceptance now checks input coverage and project-wide input integrity even without ledger rows. Missing, invalid, or unregistered inputs block feature/audit closure; projects without tasks or inputs retain the optional-acceptance compatibility path.
+- Runtime validation now rejects non-boolean `fail_fast` values for configured check modes, matching the existing schema constraint. Legacy array mode definitions and explicitly unconfigured modes remain compatible. Public schema and CLI flags are unchanged.
+- Core now declares the existing `yaml: ^2.8.1` production dependency; the lockfile reuses version 2.9.0 without upgrading it. `pack:check` now separately installs packed Core and CLI in temporary projects outside the workspace with production dependencies, offline mode, scripts disabled, and hoisting disabled. It checks Core import, CLI version, default creation with project dependency installation skipped, and Intake inspection. It uses a local archive of the currently installed `yaml`, so this does not establish a fresh registry install or publication.
+- The minimal example's environment ignore rules and Agent input/snapshot guidance were corrected. Root and minimal-example Doctor both return `passed`; the example still reports unconfigured Intake, input/history records, visual baseline, and other optional capabilities, plus style candidates awaiting confirmation. No evidence or task records were invented to silence these results. CI now includes the example Doctor command.
+- Removed 18 tracked VitePress cache files and strengthened the tracked-path safety check. Two historical command logs totaling 133,943,700 original bytes are retained as gzip archives totaling 5,812,913 bytes. `.continue-harness/evidence/archives.json` preserves compressed and original fingerprints; `pnpm check:evidence` checks both, and CI includes it. Original-byte fingerprints also match the former Git-tracked logs. Historical reports, run manifests, and source copies are unchanged. Git history was not rewritten.
+- Synchronized Chinese and English Site descriptions of audit scope, input coverage, boolean configuration, packaging checks, Doctor limits, and historical Pilot evidence. Maintenance guidance maps capability claims to implementation, tests, and recorded evidence; a Site build is not a factual-accuracy guarantee.
+- Actual checks in this working tree: `pnpm test` passed (115 tests, 0 failures); lint, syntax (55 JavaScript files), schema, safety, archive integrity, isolated package checks, offline frozen lockfile validation, root/example Doctor, CLI `version` (0.1.0), and the final bilingual Site build passed.
+- The two real-project Pilots were not rerun; their latest saved 2026-10-09 results remain failed. No commit, push, release, or Site deployment was performed. The dependency declaration repair was included in the user's requested follow-up; no other production dependency or public configuration protocol changed.
 
 ### 2026-10-20 verification scope and evidence boundary hardening
 

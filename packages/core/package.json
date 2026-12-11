@@ -10,6 +10,9 @@
   "files": [
     "src"
   ],
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
   "publishConfig": {
     "access": "public"
   }

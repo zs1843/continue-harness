@@ -12,6 +12,7 @@
     "check:syntax": "node scripts/check-syntax.mjs",
     "check:schema": "node scripts/check-schema.mjs",
     "check:safety": "node scripts/check-safety.mjs",
+    "check:evidence": "node scripts/check-evidence.mjs",
     "pack:check": "node scripts/check-pack.mjs",
     "lint": "eslint --no-eslintrc --config .eslintrc.cjs packages scripts tests --ext .js,.mjs,.cjs",
     "typecheck": "pnpm --dir chs-demo-h5 type-check",

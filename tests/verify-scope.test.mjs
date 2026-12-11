@@ -70,6 +70,93 @@ test('project-wide audit fails when tasks exist but no acceptance ledger does', 
   assert.ok(JSON.parse(audit.stdout).results.some((item) => item.name === 'acceptance' && item.status === 'failed'));
 });
 
+async function projectWithoutTasks({ input, ledger } = {}) {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'continue-harness-no-tasks-'));
+  await mkdir(resolve(cwd, '.continue-harness/inputs'), { recursive: true });
+  await writeFile(resolve(cwd, '.continue-harness/project.yaml'), YAML.stringify({
+    harness: { version: '0.1.0' }, project: { name: 'shared-inputs' },
+    commands: { check: `${JSON.stringify(process.execPath)} --version` },
+    verify: { feature: { commands: ['check'] }, audit: { commands: ['check'] } },
+  }));
+  if (input) {
+    await writeFile(resolve(cwd, 'requirements.md'), '# Confirmed requirements\n\n- Goal: preserve traceability.\n');
+    await writeFile(resolve(cwd, '.continue-harness/inputs/manifest.yaml'), YAML.stringify({ inputs: [input] }));
+  }
+  if (ledger !== undefined) {
+    await mkdir(resolve(cwd, 'docs'), { recursive: true });
+    await writeFile(resolve(cwd, 'docs/ACCEPTANCE.md'), ledger);
+  }
+  return cwd;
+}
+
+test('active shared or task-scoped inputs cannot bypass closure without task metadata or a ledger', async () => {
+  for (const taskId of [undefined, 'T001']) {
+    const cwd = await projectWithoutTasks({ input: {
+      id: 'REQ-1', type: 'requirements', path: 'requirements.md', status: 'active', ...(taskId ? { task_id: taskId } : {}),
+    } });
+    const acceptance = await inspectAcceptance(cwd);
+    assert.equal(acceptance.exists, false);
+    assert.equal(acceptance.status, 'needs_confirmation');
+    assert.ok(acceptance.rows.some((row) => row.requirement === 'REQ-1' && row.issues.includes('uncovered_requirement')));
+    for (const mode of ['feature', 'audit']) {
+      const result = run(cwd, 'verify', mode, '--json');
+      assert.equal(result.status, 1, `${mode}: ${result.stdout}`);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.task_id, null);
+      assert.ok(report.results.some((item) => item.name === 'acceptance' && item.status === 'failed'));
+    }
+  }
+});
+
+test('empty and header-only ledgers still require coverage for active inputs', async () => {
+  for (const ledger of ['', '# Acceptance\n', HEADER.join('\n')]) {
+    const cwd = await projectWithoutTasks({ ledger, input: {
+      id: 'REQ-1', type: 'requirements', path: 'requirements.md', status: 'active',
+    } });
+    const acceptance = await inspectAcceptance(cwd);
+    assert.equal(acceptance.exists, true);
+    assert.equal(acceptance.status, 'needs_confirmation');
+    assert.equal(run(cwd, 'verify', 'audit', '--json').status, 1);
+  }
+});
+
+test('invalid input integrity cannot pass closure when no acceptance rows exist', async () => {
+  for (const input of [
+    { id: 'REQ-1', type: 'requirements', path: 'missing.md', status: 'superseded' },
+    { id: 'REQ-1', type: 'INVALID TYPE', path: 'requirements.md', status: 'superseded' },
+  ]) {
+    const cwd = await projectWithoutTasks({ input });
+    const acceptance = await inspectAcceptance(cwd);
+    assert.equal(acceptance.status, 'needs_confirmation');
+    assert.match(acceptance.issue, /输入/);
+    for (const mode of ['feature', 'audit']) {
+      const result = run(cwd, 'verify', mode, '--json');
+      assert.equal(result.status, 1, result.stdout);
+      assert.ok(JSON.parse(result.stdout).results.some((item) => item.name === 'acceptance' && /输入/.test(item.stderr)));
+    }
+  }
+});
+
+test('unregistered inputs block closure even without a ledger or registered active inputs', async () => {
+  const cwd = await projectWithoutTasks();
+  await mkdir(resolve(cwd, '.continue-harness/inputs/requirements'), { recursive: true });
+  await writeFile(resolve(cwd, '.continue-harness/inputs/requirements/source.md'), '# Undeclared requirement\n');
+  assert.equal((await inspectAcceptance(cwd)).status, 'needs_confirmation');
+  assert.equal(run(cwd, 'verify', 'audit', '--json').status, 1);
+});
+
+test('projects without tasks or inputs keep optional acceptance compatibility', async () => {
+  for (const ledger of [undefined, '', HEADER.join('\n')]) {
+    const cwd = await projectWithoutTasks({ ledger });
+    assert.equal((await inspectAcceptance(cwd)).status, 'not_configured');
+    for (const mode of ['feature', 'audit']) {
+      const result = run(cwd, 'verify', mode, '--json');
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+      assert.equal(JSON.parse(result.stdout).status, 'passed');
+    }
+  }
+});
+
 test('default task selection breaks same-day ties by the higher task number', async () => {
   assert.equal(selectLatestTask([
     { id: 'T002', metadata: { updated_at: '2026-10-20' } },
