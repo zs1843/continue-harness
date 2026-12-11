@@ -1,3 +1,23 @@
 packages:
   - packages/*
   - examples/*
+
+overrides:
+  'express>proxy-addr': ^2.0.8
+  'express>path-to-regexp@0.1': ^0.1.13
+  'express>body-parser@1': ^1.20.9
+  '@dcloudio/uni-cli-shared>adm-zip': ^0.6.1
+  '@intlify/core-base@9.1.9': 9.1.11
+  '@intlify/message-resolver@>=9.1.0 <9.1.11': 9.1.11
+  # Keep uni-app's compiler, runtime and SSR packages on the same Vue version.
+  '@vue/compiler-core@3.4.21': 3.5.47
+  '@vue/compiler-dom@3.4.21': 3.5.47
+  '@vue/compiler-sfc@3.4.21': 3.5.47
+  '@vue/compiler-ssr@3.4.21': 3.5.47
+  '@vue/server-renderer@3.4.21': 3.5.47
+  '@vue/shared@3.4.21': 3.5.47
+  'cross-spawn@7': ^7.1.1
+  'nanoid@3': ^3.3.18
+  'postcss@8.4.45': ^8.5.18
+  source-map-js: ^1.2.2
+  'vite@5.2.8': 6.4.6
